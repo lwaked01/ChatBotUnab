@@ -1,0 +1,35 @@
+{
+  "name": "WF Setup pgvector CCD",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "d4e5f6a7-0004-0000-0000-000000000001",
+      "name": "Inicio Manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [340, 440]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "CREATE EXTENSION IF NOT EXISTS vector;\n\nCREATE TABLE IF NOT EXISTS documentos_vector (\n    id        BIGSERIAL PRIMARY KEY,\n    content   TEXT,\n    metadata  JSONB,\n    embedding VECTOR(1536)\n);\n\nCREATE OR REPLACE FUNCTION match_documentos_vector (\n    query_embedding VECTOR(1536),\n    match_count INT DEFAULT 5,\n    filter JSONB DEFAULT '{}'\n) RETURNS TABLE (\n    id BIGINT,\n    content TEXT,\n    metadata JSONB,\n    similarity FLOAT\n)\nLANGUAGE plpgsql AS $$\nBEGIN\n  RETURN QUERY\n  SELECT\n    documentos_vector.id,\n    documentos_vector.content,\n    documentos_vector.metadata,\n    1 - (documentos_vector.embedding <=> query_embedding) AS similarity\n  FROM documentos_vector\n  WHERE documentos_vector.metadata @> filter\n  ORDER BY documentos_vector.embedding <=> query_embedding\n  LIMIT match_count;\nEND;\n$$;",
+        "options": {}
+      },
+      "id": "d4e5f6a7-0004-0000-0000-000000000002",
+      "name": "Setup pgvector",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [620, 440],
+      "credentials": {
+        "postgres": { "id": "REEMPLAZAR_ID_CRED", "name": "Postgres Supabase" }
+      }
+    }
+  ],
+  "connections": {
+    "Inicio Manual": {
+      "main": [[{ "node": "Setup pgvector", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" },
+  "pinData": {}
+}

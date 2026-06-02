@@ -1,0 +1,139 @@
+{
+  "name": "WF RAG - Indexar Normativas CCD (PGVector)",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Cargar Normativas CCD",
+        "formDescription": "Sube los PDFs de reglamentos del CCD-UNAB para indexarlos en la base vectorial",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Documento PDF, TXT",
+              "fieldType": "file",
+              "acceptFileTypes": ".pdf , .txt",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fb52792e-3d11-4d23-a744-98ec78e1f77e",
+      "name": "Formulario de Carga",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        -384,
+        400
+      ],
+      "webhookId": "655047aa-52af-471b-b2fe-2861a77d6560"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": "documentos_vector",
+        "options": {
+          "columnNames": {
+            "values": {
+              "contentColumnName": "content"
+            }
+          }
+        }
+      },
+      "id": "10a60bc6-ae91-4605-afa3-81b479111b7d",
+      "name": "PGVector Store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePGVector",
+      "typeVersion": 1.1,
+      "position": [
+        48,
+        400
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "1KCoqAC1YjhHk0NT",
+          "name": "Postgres account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "af0e1ed7-4c11-4566-9d9b-e12afd0f958f",
+      "name": "Embeddings OpenAI",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -80,
+        672
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "J2BYlWuxOOpZsgg4",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "options": {}
+      },
+      "id": "3fe4e88b-5f08-4a2c-812c-d30054d50b9a",
+      "name": "Default Data Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        160,
+        672
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Formulario de Carga": {
+      "main": [
+        [
+          {
+            "node": "PGVector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "PGVector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "PGVector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "5aa9a137-f043-4317-a6f7-c8b5fb90c007",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1fb07614b6e73a036e9789f090f1febbbb81e9e79983c716fd75c49c261a0717"
+  },
+  "id": "XBAe2UKTjLnlj4s5",
+  "tags": []
+}
